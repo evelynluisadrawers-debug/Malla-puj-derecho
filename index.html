@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Derecho</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 10px;
+}
+
+.semestre {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.semestre h2 {
+  text-align: center;
+  font-size: 14px;
+}
+
+.materia {
+  background: #e9e9e9;
+  padding: 6px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  position: relative;
+}
+
+.materia.aprobada {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.materia.bloqueada {
+  background: #cfcfcf;
+  cursor: not-allowed;
+}
+
+.materia.bloqueada:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  background: #000;
+  color: #fff;
+  padding: 4px;
+  font-size: 10px;
+  border-radius: 4px;
+  white-space: pre;
+  z-index: 10;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📚 Malla Curricular – Derecho</h1>
+<div class="grid" id="malla"></div>
+
+<script>
+const materias = [
+  // 1
+  {id:"civil_personas", n:"Civil Personas", s:1, r:[]},
+  {id:"romano1", n:"Romano I", s:1, r:[]},
+  {id:"constitucional1", n:"Constitucional I", s:1, r:[]},
+  {id:"micro", n:"Microeconomía", s:1, r:[]},
+  {id:"intro", n:"Introducción al Derecho", s:1, r:[]},
+  {id:"filosofia", n:"Filosofía", s:1, r:[]},
+
+  // 2
+  {id:"bienes1", n:"Civil Bienes I", s:2, r:["civil_personas"]},
+  {id:"romano2", n:"Romano II", s:2, r:["romano1"]},
+  {id:"constitucional2", n:"Constitucional II", s:2, r:["constitucional1"]},
+  {id:"macro", n:"Macroeconomía", s:2, r:["micro"]},
+  {id:"historia1", n:"Historia del Derecho I", s:2, r:[]},
+  {id:"filosofia_politica", n:"Filosofía Política", s:2, r:[]},
+
+  // 3
+  {id:"bienes2", n:"Civil Bienes II", s:3, r:["bienes1"]},
+  {id:"obligaciones1", n:"Obligaciones I", s:3, r:["bienes1"]},
+  {id:"constitucional3", n:"Constitucional III", s:3, r:["constitucional2"]},
+  {id:"internacional1", n:"Internacional I", s:3, r:[]},
+  {id:"historia2", n:"Historia del Derecho II", s:3, r:["historia1"]},
+  {id:"tgp", n:"Teoría General del Proceso", s:3, r:[]},
+
+  // 4
+  {id:"obligaciones2", n:"Obligaciones II", s:4, r:["obligaciones1"]},
+  {id:"constitucional4", n:"Constitucional IV", s:4, r:["constitucional3"]},
+  {id:"economico", n:"Derecho Económico", s:4, r:[]},
+  {id:"argumentacion", n:"Argumentación Jurídica", s:4, r:[]},
+  {id:"prueba", n:"Teoría General de la Prueba", s:4, r:["tgp"]},
+  {id:"penal1", n:"Penal General I", s:4, r:[]},
+
+  // 5
+  {id:"contratos", n:"Contratos", s:5, r:["obligaciones2"]},
+  {id:"familia", n:"Derecho de Familia", s:5, r:["contratos"]},
+  {id:"admin1", n:"Administrativo I", s:5, r:[]},
+  {id:"hacienda", n:"Hacienda Pública", s:5, r:[]},
+  {id:"laboral1", n:"Laboral Individual I", s:5, r:[]},
+  {id:"penal2", n:"Penal General II", s:5, r:["penal1"]},
+
+  // 6
+  {id:"contratos2", n:"Contratos II", s:6, r:["contratos"]},
+  {id:"teoria", n:"Teoría del Derecho", s:6, r:[]},
+  {id:"lab_civil", n:"Laboratorio Civil", s:6, r:["contratos"]},
+  {id:"admin2", n:"Administrativo II", s:6, r:["admin1"]},
+  {id:"laboral2", n:"Laboral Individual II", s:6, r:["laboral1"]},
+  {id:"proc_civil1", n:"Procesal Civil I", s:6, r:["tgp"]},
+
+  // 7
+  {id:"comercial", n:"Derecho Comercial", s:7, r:["contratos"]},
+  {id:"internacional2", n:"Internacional II", s:7, r:["internacional1"]},
+  {id:"laboral_colectivo", n:"Laboral Colectivo", s:7, r:["laboral2"]},
+  {id:"seguridad", n:"Seguridad Social", s:7, r:["laboral2"]},
+  {id:"proc_civil2", n:"Procesal Civil II", s:7, r:["proc_civil1"]},
+  {id:"proc_penal1", n:"Procesal Penal I", s:7, r:["penal2"]},
+
+  // 8
+  {id:"sociedades", n:"Derecho de Sociedades", s:8, r:["comercial"]},
+  {id:"responsabilidad", n:"Responsabilidad Civil", s:8, r:["contratos"]},
+  {id:"competencia", n:"Derecho de la Competencia", s:8, r:["economico"]},
+  {id:"prob_penal", n:"Probatorio Penal", s:8, r:["proc_penal1"]},
+  {id:"proc_penal2", n:"Procesal Penal II", s:8, r:["proc_penal1"]},
+  {id:"penal_esp1", n:"Penal Especial I", s:8, r:["penal2"]},
+
+  // 9
+  {id:"tributario", n:"Derecho Tributario", s:9, r:["economico"]},
+  {id:"consultorio1", n:"Consultorio Jurídico I", s:9, r:[]},
+  {id:"investigacion", n:"Investigación en Derecho", s:9, r:[]},
+
+  // 10
+  {id:"sucesiones", n:"Sucesiones", s:10, r:["contratos"]},
+  {id:"financiero", n:"Derecho Financiero", s:10, r:["economico"]},
+  {id:"eco_int", n:"Económico Internacional", s:10, r:["economico"]},
+  {id:"consultorio2", n:"Consultorio Jurídico II", s:10, r:["consultorio1"]},
+  {id:"teologia", n:"Teología", s:10, r:[]}
+];
+
+const estado = JSON.parse(localStorage.getItem("estado")) || {};
+
+function puede(m) {
+  return m.r.every(x => estado[x]);
+}
+
+function render() {
+  const g = document.getElementById("malla");
+  g.innerHTML = "";
+
+  for (let i = 1; i <= 10; i++) {
+    const col = document.createElement("div");
+    col.className = "semestre";
+    col.innerHTML = `<h2>${i}°</h2>`;
+
+    materias.filter(m => m.s === i).forEach(m => {
+      const d = document.createElement("div");
+      d.className = "materia";
+
+      if (estado[m.id]) d.classList.add("aprobada");
+
+      if (!puede(m) && !estado[m.id]) {
+        d.classList.add("bloqueada");
+        d.dataset.tooltip = "Falta aprobar:\n" + m.r.join(", ");
+      }
+
+      d.textContent = m.n;
+
+      d.onclick = () => {
+        if (d.classList.contains("bloqueada")) return;
+        estado[m.id] = !estado[m.id];
+        localStorage.setItem("estado", JSON.stringify(estado));
+        render();
+      };
+
+      col.appendChild(d);
+    });
+
+    g.appendChild(col);
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
